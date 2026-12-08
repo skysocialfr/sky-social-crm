@@ -1,4 +1,5 @@
 import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer } from 'recharts'
+import { formatMoney } from '@/lib/money'
 
 type Props = {
   months: string[]
@@ -32,7 +33,7 @@ export default function RevenueChart({ months, won, pipeline }: Props) {
                 boxShadow: 'none',
               }}
               cursor={{ fill: 'rgba(99,102,241,0.04)' }}
-              formatter={(v: number) => [`${v.toLocaleString('fr-FR')} €`]}
+              formatter={(v: number) => [formatMoney(v)]}
             />
             <Bar
               dataKey="pipeline"

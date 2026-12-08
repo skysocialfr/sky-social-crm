@@ -602,7 +602,7 @@ function NewPipelineModal({
                 current={preset}
                 onChange={setPreset}
                 label="Modèle commercial classique"
-                description="8 étapes : Identifié → Premier contact → … → Gagné / Perdu"
+                description="6 étapes : À contacter → Contacté → RDV fixé → Devis envoyé → Gagné / Perdu"
               />
               <PresetOption
                 value="blank"

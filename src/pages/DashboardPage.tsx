@@ -5,12 +5,12 @@ import HotDealsCard from '@/components/dashboard/HotDealsCard'
 import TodayTasksCard from '@/components/dashboard/TodayTasksCard'
 import GoalCard from '@/components/dashboard/GoalCard'
 import RevenueChart from '@/components/dashboard/RevenueChart'
-import TeamCard from '@/components/dashboard/TeamCard'
 import ActivityFeed from '@/components/dashboard/ActivityFeed'
 import { useDashboardStats } from '@/hooks/useDashboardStats'
 import { useProspects } from '@/hooks/useProspects'
 import { useAuth } from '@/hooks/useAuth'
 import { dicebearAvatar } from '@/lib/avatar'
+import { formatMoneyShort } from '@/lib/money'
 
 export default function DashboardPage() {
   const { stats, isLoading } = useDashboardStats()
@@ -136,7 +136,7 @@ export default function DashboardPage() {
         />
         <KpiCard
           title="Revenus potentiels"
-          value={`${(stats.potentialRevenue / 1000).toFixed(0)}k €`}
+          value={formatMoneyShort(stats.potentialRevenue)}
           color="#16a34a"
           sparkData={stats.sparkRevenue}
           trend={stats.revenueTrend}
@@ -173,15 +173,8 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Hot Deals + Team */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-        <div className="lg:col-span-3">
-          <HotDealsCard prospects={prospects ?? []} />
-        </div>
-        <div className="lg:col-span-2">
-          <TeamCard />
-        </div>
-      </div>
+      {/* Prospects chauds */}
+      <HotDealsCard prospects={prospects ?? []} />
 
       {/* Tasks + Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
@@ -196,7 +189,7 @@ export default function DashboardPage() {
       {/* Empty state */}
       {stats.totalProspects === 0 && (
         <div className="rounded-card border-2 border-dashed border-border p-10 text-center">
-          <p className="text-lg font-bold text-text mb-2">Bienvenue sur Velmio CRM !</p>
+          <p className="text-lg font-bold text-text mb-2">Bienvenue sur le CRM Studio 241 !</p>
           <p className="text-sm text-muted mb-5">Commencez par ajouter votre premier prospect.</p>
           <button
             onClick={() => navigate('/app/prospects')}

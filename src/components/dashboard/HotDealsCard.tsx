@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { dicebearAvatar } from '@/lib/avatar'
 import type { Prospect } from '@/types'
+import { formatMoney } from '@/lib/money'
 
 export default function HotDealsCard({ prospects }: { prospects: Prospect[] }) {
   const navigate = useNavigate()
@@ -65,7 +66,7 @@ export default function HotDealsCard({ prospects }: { prospects: Prospect[] }) {
               </div>
               <div className="text-right flex-shrink-0">
                 <p className="text-sm font-black text-text whitespace-nowrap">
-                  {(p.deal_value ?? 0).toLocaleString('fr-FR')} €
+                  {formatMoney(p.deal_value ?? 0, p.currency)}
                 </p>
               </div>
             </button>

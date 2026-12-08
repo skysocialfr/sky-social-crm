@@ -4,6 +4,7 @@ import { fr } from 'date-fns/locale'
 import { useProspects } from './useProspects'
 import { useDefaultPipeline } from './usePipelines'
 import { DEFAULT_STAGES } from '@/lib/constants'
+import { MONTHLY_GOAL, MONTHLY_GOAL_STRETCH } from '@/lib/money'
 import type { DashboardStats } from '@/types'
 
 export function useDashboardStats(): { stats: DashboardStats | null; isLoading: boolean } {
@@ -125,7 +126,8 @@ export function useDashboardStats(): { stats: DashboardStats | null; isLoading: 
     const monthlyRevenue = won
       .filter((p) => isSameMonth(parseISO(p.updated_at), now))
       .reduce((s, p) => s + (p.deal_value ?? 0), 0)
-    const monthlyGoal = Math.max(monthlyRevenue * 1.5, potentialRevenue * 0.1, 5000)
+    // Objectif Studio 241 : 650 000 FCFA/mois, puis 1 300 000 une fois atteint.
+    const monthlyGoal = monthlyRevenue >= MONTHLY_GOAL ? MONTHLY_GOAL_STRETCH : MONTHLY_GOAL
 
     // Returning here closes over stageLabels — listed in deps below.
     return {

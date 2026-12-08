@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
-import { Plus, Upload, Zap } from 'lucide-react'
+import { Plus, Upload } from 'lucide-react'
 import {
   useProspects,
   useCreateProspect,
@@ -7,7 +7,6 @@ import {
   useDeleteProspect,
   useBulkCreateProspects,
 } from '@/hooks/useProspects'
-import { useSubscription, FREE_PLAN } from '@/hooks/useSubscription'
 import { useActivePipeline, useDefaultPipeline, usePipelines } from '@/hooks/usePipelines'
 import ProspectForm from '@/components/forms/ProspectForm'
 import ProspectsTable from '@/components/prospects/ProspectsTable'
@@ -18,7 +17,6 @@ import ProspectFilters, { type Filters } from '@/components/prospects/ProspectFi
 import AdvancedFilterPanel from '@/components/prospects/AdvancedFilterPanel'
 import ExportButton from '@/components/prospects/ExportButton'
 import ImportCSVModal from '@/components/prospects/ImportCSVModal'
-import UpgradeModal from '@/components/common/UpgradeModal'
 import ConfirmDialog from '@/components/common/ConfirmDialog'
 import { useToast } from '@/components/common/Toast'
 import { useTheme } from '@/context/ThemeContext'
@@ -43,7 +41,6 @@ export default function ProspectsPage() {
   const updateProspect = useUpdateProspect()
   const deleteProspect = useDeleteProspect()
   const bulkCreate = useBulkCreateProspects()
-  const { data: subscription = FREE_PLAN } = useSubscription()
   const { toast } = useToast()
   const { customFieldsSchema } = useTheme()
   const prospectTypes = customFieldsSchema.prospect_types
@@ -83,13 +80,10 @@ export default function ProspectsPage() {
   const [advOpen, setAdvOpen] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
   const [editProspect, setEditProspect] = useState<Prospect | null>(null)
-  const [defaultStage, setDefaultStage] = useState<string>('Identifié')
+  const [defaultStage, setDefaultStage] = useState<string>('À contacter')
   const [deleteTarget, setDeleteTarget] = useState<Prospect | null>(null)
   const [importOpen, setImportOpen] = useState(false)
-  const [upgradeOpen, setUpgradeOpen] = useState(false)
 
-  const isAtLimit =
-    subscription.status !== 'active' && prospects.length >= subscription.prospect_limit
 
   // Pipeline scoping. A prospect is hidden only when it belongs to ANOTHER
   // pipeline the switcher can take the user to. One whose pipeline isn't
@@ -147,9 +141,8 @@ export default function ProspectsPage() {
   }, [prospects, inActivePipeline])
 
   const handleOpenCreate = (stage?: string) => {
-    if (isAtLimit) { setUpgradeOpen(true); return }
     setEditProspect(null)
-    setDefaultStage(stage ?? stages[0]?.label ?? 'Identifié')
+    setDefaultStage(stage ?? stages[0]?.label ?? 'À contacter')
     setFormOpen(true)
   }
 
@@ -196,20 +189,6 @@ export default function ProspectsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          {subscription.status !== 'active' && (
-            <button
-              onClick={() => setUpgradeOpen(true)}
-              className={cn(
-                'flex items-center gap-1.5 rounded-btn border px-3 py-2 text-xs font-semibold transition-colors',
-                isAtLimit
-                  ? 'border-crm-amber bg-crm-amber-light text-crm-amber'
-                  : 'border-border text-muted hover:text-text hover:bg-bg'
-              )}
-            >
-              <Zap size={12} />
-              {prospects.length}/{subscription.prospect_limit} · Passer au Pro
-            </button>
-          )}
           <ExportButton prospects={filtered} />
           <button
             onClick={() => setImportOpen(true)}
@@ -324,7 +303,6 @@ export default function ProspectsPage() {
         defaultPipelineId={activePipeline?.id ?? defaultPipeline?.id ?? null}
         onSubmit={handleSubmit}
       />
-      <UpgradeModal open={upgradeOpen} onOpenChange={setUpgradeOpen} />
       <ImportCSVModal
         open={importOpen}
         onOpenChange={setImportOpen}

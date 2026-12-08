@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Pencil, Trash2, Mail, Phone, Linkedin, ExternalLink } from 'lucide-react'
+import { ArrowLeft, Pencil, Trash2, Mail, Phone, Linkedin, ExternalLink, MessageCircle } from 'lucide-react'
 import { useProspect } from '@/hooks/useProspect'
 import { useUpdateProspect, useDeleteProspect } from '@/hooks/useProspects'
 import StageBadge from '@/components/common/StageBadge'
@@ -18,6 +18,7 @@ import { useTheme } from '@/context/ThemeContext'
 import { PRIORITY_CONFIG } from '@/lib/constants'
 import { isOverdue, isDueToday } from '@/lib/dateUtils'
 import { cn } from '@/lib/cn'
+import { whatsappLink, telLink, defaultWhatsappMessage } from '@/lib/whatsapp'
 import type { ProspectFormData } from '@/types'
 
 export default function ProspectDetailPage() {
@@ -117,9 +118,19 @@ export default function ProspectDetailPage() {
               <Mail size={12} /> Email
             </button>
           )}
-          {prospect.phone && (
+          {whatsappLink(prospect.phone) && (
             <a
-              href={`tel:${prospect.phone}`}
+              href={whatsappLink(prospect.phone, defaultWhatsappMessage(prospect))!}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-1.5 rounded-btn border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors"
+            >
+              <MessageCircle size={12} /> WhatsApp
+            </a>
+          )}
+          {telLink(prospect.phone) && (
+            <a
+              href={telLink(prospect.phone)!}
               className="flex items-center gap-1.5 rounded-btn border border-border px-3 py-1.5 text-xs font-semibold text-muted hover:text-text hover:bg-bg transition-colors"
             >
               <Phone size={12} /> Appeler

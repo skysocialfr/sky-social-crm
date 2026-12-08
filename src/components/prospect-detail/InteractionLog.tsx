@@ -1,4 +1,4 @@
-import { Trash2, Phone, Mail, Linkedin, Instagram, Users, FileText, MessageSquare } from 'lucide-react'
+import { Trash2, Phone, Mail, Linkedin, Instagram, Users, FileText, MessageSquare, MessageCircle, Footprints } from 'lucide-react'
 import { useInteractions, useDeleteInteraction } from '@/hooks/useInteractions'
 import { formatDateTime, formatRelative } from '@/lib/dateUtils'
 import { useToast } from '@/components/common/Toast'
@@ -8,6 +8,8 @@ import type { InteractionType } from '@/types'
 
 const TYPE_CONFIG: Record<InteractionType, { Icon: React.ElementType; color: string }> = {
   Appel: { Icon: Phone, color: 'text-green-400 bg-green-900/30' },
+  WhatsApp: { Icon: MessageCircle, color: 'text-emerald-400 bg-emerald-900/30' },
+  Visite: { Icon: Footprints, color: 'text-amber-400 bg-amber-900/30' },
   Email: { Icon: Mail, color: 'text-violet-400 bg-violet-900/30' },
   LinkedIn: { Icon: Linkedin, color: 'text-blue-400 bg-blue-900/30' },
   Instagram: { Icon: Instagram, color: 'text-pink-400 bg-pink-900/30' },

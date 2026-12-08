@@ -1,3 +1,5 @@
+import { formatMoney, formatMoneyShort, MONTHLY_GOAL_STRETCH } from '@/lib/money'
+
 type Props = {
   monthlyRevenue: number
   monthlyGoal: number
@@ -20,17 +22,17 @@ export default function GoalCard({ monthlyRevenue, monthlyGoal, wonThisMonth }: 
           Objectif mensuel
         </p>
         <p className="text-[32px] font-black leading-none mt-1">
-          {monthlyRevenue.toLocaleString('fr-FR')} €
+          {formatMoney(monthlyRevenue)}
         </p>
         <p className="text-xs mt-0.5" style={{ color: 'rgba(255,255,255,0.55)' }}>
-          sur {monthlyGoal.toLocaleString('fr-FR')} €
+          sur {formatMoney(monthlyGoal)} · puis {formatMoneyShort(MONTHLY_GOAL_STRETCH)}
         </p>
       </div>
       <div>
         <div className="flex items-center justify-between text-xs mb-2">
           <span className="font-bold">{pct}% atteint</span>
           <span style={{ color: 'rgba(255,255,255,0.65)' }}>
-            {wonThisMonth} deal{wonThisMonth !== 1 ? 's' : ''} gagnés
+            {wonThisMonth} contrat{wonThisMonth !== 1 ? 's' : ''} signé{wonThisMonth !== 1 ? 's' : ''}
           </span>
         </div>
         <div className="h-2 rounded-full" style={{ background: 'rgba(255,255,255,0.2)' }}>

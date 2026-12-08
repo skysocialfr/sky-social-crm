@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn'
 import { useTheme } from '@/context/ThemeContext'
 import { resolveProspectType, prospectDisplayName } from '@/lib/prospectTypes'
 import type { Prospect, PipelineStageDef } from '@/types'
+import { formatMoney } from '@/lib/money'
 
 type SortKey = 'company_name' | 'stage' | 'priority' | 'deal_value' | 'next_followup_date' | 'created_at'
 
@@ -220,7 +221,7 @@ export default function ProspectsTable({ prospects, stages, onEdit, onDelete }: 
               <td className="px-3 py-3">
                 {p.deal_value != null ? (
                   <span className="text-sm font-bold text-text whitespace-nowrap">
-                    {p.deal_value.toLocaleString('fr-FR')} {p.currency}
+                    {formatMoney(p.deal_value, p.currency)}
                   </span>
                 ) : (
                   <span className="text-muted">—</span>
