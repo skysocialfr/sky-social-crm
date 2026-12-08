@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { DEFAULT_CURRENCY, currencyLabel } from '@/lib/money'
 import { PRIORITIES, CHANNELS, COMPANY_SIZES, SERVICES, CURRENCIES, DEFAULT_STAGES } from '@/lib/constants'
 import { useTheme } from '@/context/ThemeContext'
 import { useTeamMembers, useCurrentMember } from '@/hooks/useTeam'
@@ -80,7 +81,7 @@ type FormState = {
   assigned_to: string | null
 }
 
-const emptyForm = (defaultStage = 'Identifié', defaultPipelineId = ''): FormState => ({
+const emptyForm = (defaultStage = DEFAULT_STAGES[0].label, defaultPipelineId = ''): FormState => ({
   company_name: '',
   sector: '',
   company_size: '',
@@ -89,7 +90,7 @@ const emptyForm = (defaultStage = 'Identifié', defaultPipelineId = ''): FormSta
   instagram_url: '',
   google_maps_url: '',
   city: '',
-  country: 'France',
+  country: 'Gabon',
   first_name: '',
   last_name: '',
   title: '',
@@ -98,10 +99,10 @@ const emptyForm = (defaultStage = 'Identifié', defaultPipelineId = ''): FormSta
   priority: 'Froid',
   stage: defaultStage,
   pipeline_id: defaultPipelineId,
-  channel: 'LinkedIn',
+  channel: 'WhatsApp',
   services_interested: [],
   deal_value: '',
-  currency: 'EUR',
+  currency: DEFAULT_CURRENCY,
   next_followup_date: '',
   notes: '',
   custom_data: {},
@@ -191,19 +192,19 @@ export default function ProspectForm({ open, onOpenChange, prospect, defaultStag
         instagram_url: prospect.instagram_url ?? '',
         google_maps_url: prospect.google_maps_url ?? '',
         city: prospect.city ?? '',
-        country: prospect.country ?? 'France',
+        country: prospect.country ?? 'Gabon',
         first_name: prospect.first_name ?? '',
         last_name: prospect.last_name ?? '',
         title: prospect.title ?? '',
         email: prospect.email ?? '',
         phone: prospect.phone ?? '',
         priority: prospect.priority ?? 'Froid',
-        stage: prospect.stage ?? 'Identifié',
+        stage: prospect.stage ?? DEFAULT_STAGES[0].label,
         pipeline_id: prospect.pipeline_id ?? defaultPipelineId ?? '',
         channel: prospect.channel ?? 'LinkedIn',
         services_interested: prospect.services_interested ?? [],
         deal_value: prospect.deal_value != null ? String(prospect.deal_value) : '',
-        currency: prospect.currency ?? 'EUR',
+        currency: prospect.currency ?? DEFAULT_CURRENCY,
         next_followup_date: prospect.next_followup_date ?? '',
         notes: prospect.notes ?? '',
         custom_data: prospect.custom_data ?? {},
@@ -258,8 +259,6 @@ export default function ProspectForm({ open, onOpenChange, prospect, defaultStag
     // type mode the type's own (required) fields stand in for them.
     if (!typeMode) {
       if (!form.company_name.trim()) errs.company_name = 'Nom de l\'entreprise requis'
-      if (!form.first_name.trim()) errs.first_name = 'Prénom requis'
-      if (!form.last_name.trim()) errs.last_name = 'Nom requis'
     }
     if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = 'Email invalide'
     setErrors(errs)
@@ -302,7 +301,7 @@ export default function ProspectForm({ open, onOpenChange, prospect, defaultStag
         instagram_url: form.instagram_url.trim() || null,
         google_maps_url: form.google_maps_url.trim() || null,
         city: form.city.trim() || null,
-        country: form.country || 'France',
+        country: form.country || 'Gabon',
         first_name: form.first_name.trim(),
         last_name: form.last_name.trim(),
         title: form.title.trim() || null,
@@ -314,7 +313,7 @@ export default function ProspectForm({ open, onOpenChange, prospect, defaultStag
         channel: form.channel as ProspectFormData['channel'],
         services_interested: form.services_interested,
         deal_value: form.deal_value ? parseFloat(form.deal_value) : null,
-        currency: form.currency || 'EUR',
+        currency: form.currency || DEFAULT_CURRENCY,
         next_followup_date: form.next_followup_date || null,
         notes: form.notes.trim() || null,
         custom_data: form.custom_data,
@@ -403,12 +402,12 @@ export default function ProspectForm({ open, onOpenChange, prospect, defaultStag
           ))}
         </div>
       </div>
-      <Field label="Valeur estimée (€)">
-        <input className={inputClass} type="number" min={0} value={form.deal_value} onChange={e => set('deal_value', e.target.value)} placeholder="1500" />
+      <Field label="Valeur estimée">
+        <input className={inputClass} type="number" min={0} value={form.deal_value} onChange={e => set('deal_value', e.target.value)} placeholder="350000" />
       </Field>
       <Field label="Devise">
         <select className={inputClass} value={form.currency} onChange={e => set('currency', e.target.value)}>
-          {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
+          {CURRENCIES.map(c => <option key={c} value={c}>{currencyLabel(c)}</option>)}
         </select>
       </Field>
       <div className="col-span-full">
@@ -599,7 +598,7 @@ export default function ProspectForm({ open, onOpenChange, prospect, defaultStag
                       )}
                       {!isHidden('company', 'country') && (
                         <Field label="Pays">
-                          <input className={inputClass} value={form.country} onChange={e => set('country', e.target.value)} placeholder="France" />
+                          <input className={inputClass} value={form.country} onChange={e => set('country', e.target.value)} placeholder="Gabon" />
                         </Field>
                       )}
                     </div>
@@ -609,11 +608,11 @@ export default function ProspectForm({ open, onOpenChange, prospect, defaultStag
                   {/* CONTACT */}
                   <div className={cn('flex flex-col gap-6', activeTabId !== 'contact' && 'hidden')}>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <Field label="Prénom" required error={errors.first_name}>
-                        <input className={inputClass} value={form.first_name} onChange={e => set('first_name', e.target.value)} placeholder="Marie" />
+                      <Field label="Prénom" error={errors.first_name}>
+                        <input className={inputClass} value={form.first_name} onChange={e => set('first_name', e.target.value)} placeholder="Aïcha" />
                       </Field>
-                      <Field label="Nom" required error={errors.last_name}>
-                        <input className={inputClass} value={form.last_name} onChange={e => set('last_name', e.target.value)} placeholder="Dupont" />
+                      <Field label="Nom" error={errors.last_name}>
+                        <input className={inputClass} value={form.last_name} onChange={e => set('last_name', e.target.value)} placeholder="Mba" />
                       </Field>
                       {!isHidden('contact', 'title') && (
                         <Field label="Poste / Titre">

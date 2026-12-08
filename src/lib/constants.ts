@@ -3,13 +3,15 @@ import type { LegacyPipelineStage, ProspectPriority, ProspectingChannel, Company
 // Default stage flow used when a team or component has no pipeline
 // loaded yet (auth bootstrap, dashboard widgets that render before
 // pipelines query resolves, CSV preview).
+//
+// Studio 241 : 6 étapes simples. « Gagné » et « Perdu » doivent garder
+// exactement ces libellés (le tableau de bord s'en sert pour compter les
+// contrats signés). « Gagné » = contrat signé et acompte reçu.
 export const DEFAULT_STAGES: PipelineStageDef[] = [
-  { label: 'Identifié',       color: '#64748b' },
-  { label: 'Premier contact', color: '#3b82f6' },
-  { label: 'Réponse reçue',   color: '#06b6d4' },
+  { label: 'À contacter',     color: '#64748b' },
+  { label: 'Contacté',        color: '#3b82f6' },
   { label: 'RDV fixé',        color: '#8b5cf6' },
   { label: 'Devis envoyé',    color: '#f59e0b' },
-  { label: 'En négociation',  color: '#f97316' },
   { label: 'Gagné',           color: '#10b981' },
   { label: 'Perdu',           color: '#ef4444' },
 ]
@@ -52,10 +54,13 @@ export const PRIORITY_CONFIG: Record<ProspectPriority, { label: string; emoji: s
 }
 
 export const CHANNELS: ProspectingChannel[] = [
+  'WhatsApp',
+  'Téléphone/Physique',
+  'Recommandation',
+  'Événement',
   'LinkedIn',
   'Email froid',
   'Instagram/DMs',
-  'Téléphone/Physique',
 ]
 
 export const COMPANY_SIZES: CompanySize[] = [
@@ -66,13 +71,21 @@ export const COMPANY_SIZES: CompanySize[] = [
 ]
 
 export const SERVICES = [
-  'Création de site web',
-  'Community Management',
+  'Gestion réseaux sociaux',
   'Création de contenu',
+  'Shooting photo / vidéo',
+  'Montage vidéo',
+  'Campagnes publicitaires',
+  'Stratégie digitale',
+  'Site web',
+  'Identité visuelle',
+  'Couverture événement',
 ]
 
 export const INTERACTION_TYPES: InteractionType[] = [
   'Appel',
+  'WhatsApp',
+  'Visite',
   'Email',
   'LinkedIn',
   'Instagram',
@@ -81,4 +94,4 @@ export const INTERACTION_TYPES: InteractionType[] = [
   'Note interne',
 ]
 
-export const CURRENCIES = ['EUR', 'USD', 'GBP', 'CAD', 'CHF']
+export const CURRENCIES = ['XAF', 'EUR', 'USD']

@@ -5,7 +5,6 @@ import { Menu, X, LogOut } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/context/ThemeContext'
 import { useRelances } from '@/hooks/useRelances'
-import { useIsAdmin } from '@/hooks/useIsAdmin'
 import { dicebearAvatar } from '@/lib/avatar'
 import { cn } from '@/lib/cn'
 
@@ -18,7 +17,6 @@ const NAV = [
   { to: '/app/prospects', label: 'Prospects',        emoji: '👥', end: false },
   { to: '/app/relances',  label: 'Relances',         emoji: '🔔', end: false, badge: true },
   { to: '/app/journal',   label: 'Journal',          emoji: '📓', end: false },
-  { to: '/app/analytics', label: 'Analytics',        emoji: '📊', end: false },
   { to: '/app/settings',  label: 'Paramètres',       emoji: '⚙️', end: false },
 ]
 
@@ -27,9 +25,8 @@ export default function MobileMenu() {
   const { user, logout } = useAuth()
   const { profile } = useTheme()
   const { data: relances } = useRelances()
-  const { isAdmin } = useIsAdmin()
   const overdueCount = relances?.length ?? 0
-  const companyName = profile?.company_name || 'Velmio'
+  const companyName = profile?.company_name || 'Studio 241'
 
   const close = () => setOpen(false)
 
@@ -107,23 +104,6 @@ export default function MobileMenu() {
                 )}
               </NavLink>
             ))}
-            {isAdmin && (
-              <NavLink
-                to="/admin"
-                onClick={close}
-                className={({ isActive }) =>
-                  cn(
-                    'mt-2 flex items-center gap-[9px] px-[10px] py-2.5 rounded-[9px] text-[14px] transition-all duration-[130ms] border',
-                    isActive
-                      ? 'bg-[rgba(99,102,241,0.08)] text-[#6366f1] font-bold border-[rgba(99,102,241,0.2)]'
-                      : 'text-[#374151] font-medium border-transparent hover:bg-[rgba(99,102,241,0.05)]'
-                  )
-                }
-              >
-                <span className="text-[15px] leading-none flex-shrink-0">🛡️</span>
-                <span className="flex-1">Console super-admin</span>
-              </NavLink>
-            )}
           </nav>
 
           {/* Footer user */}

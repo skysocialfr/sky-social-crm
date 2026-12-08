@@ -1,11 +1,7 @@
 import { useEffect, useState } from 'react'
-import { format } from 'date-fns'
-import { fr } from 'date-fns/locale'
-import { Zap, Check } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useTheme } from '@/context/ThemeContext'
 import { useUpdateProfile } from '@/hooks/useUserProfile'
-import { useSubscription, createCheckoutSession, createPortalSession, FREE_PLAN, PLAN_DETAILS, type SubscriptionPlan } from '@/hooks/useSubscription'
 import { useAuth } from '@/hooks/useAuth'
 import { useProspects } from '@/hooks/useProspects'
 import { exportProspectsToCsv } from '@/lib/csvUtils'
@@ -14,7 +10,6 @@ import ColorPicker from '@/components/common/ColorPicker'
 import LogoUpload from '@/components/common/LogoUpload'
 import Toggle from '@/components/common/Toggle'
 import ProspectTypesEditor from '@/components/settings/ProspectTypesEditor'
-import TeamSettings from '@/components/settings/TeamSettings'
 import PipelinesEditor from '@/components/settings/PipelinesEditor'
 import type { SectionPrefs, NotificationPrefs } from '@/types'
 
@@ -23,10 +18,8 @@ const NAV = [
   { id: 'securite', label: 'Sécurité', emoji: '🔒' },
   { id: 'notifications', label: 'Notifications', emoji: '🔔' },
   { id: 'apparence', label: 'Apparence', emoji: '🎨' },
-  { id: 'custom_fields', label: 'Types de prospect', emoji: '🧩' },
-  { id: 'pipelines', label: 'Leads', emoji: '🎯' },
-  { id: 'equipe', label: 'Équipe', emoji: '👥' },
-  { id: 'abonnement', label: 'Abonnement', emoji: '💳' },
+  { id: 'pipelines', label: 'Étapes du suivi', emoji: '🎯' },
+  { id: 'custom_fields', label: 'Champs avancés', emoji: '🧩' },
   { id: 'donnees', label: 'Données', emoji: '📦' },
 ]
 
@@ -52,7 +45,6 @@ export default function SettingsPage() {
   const { profile, applyTheme, refreshProfile, sectionPrefs, updateSectionPrefs, notificationPrefs, updateNotificationPrefs } = useTheme()
   const { user, logout } = useAuth()
   const updateProfile = useUpdateProfile()
-  const { data: subscription = FREE_PLAN } = useSubscription()
   const { data: prospects = [] } = useProspects()
 
   const [activeSection, setActiveSection] = useState('compte')
@@ -74,11 +66,6 @@ export default function SettingsPage() {
   const [sectionSaving, setSectionSaving] = useState(false)
   const [sectionSuccess, setSectionSuccess] = useState(false)
 
-  // Abonnement
-  const [upgrading, setUpgrading] = useState<SubscriptionPlan | null>(null)
-  const [upgradeError, setUpgradeError] = useState('')
-  const [portalLoading, setPortalLoading] = useState(false)
-  const [portalError, setPortalError] = useState('')
 
   // Sécurité
   const [newPassword, setNewPassword] = useState('')
@@ -167,29 +154,6 @@ export default function SettingsPage() {
     }
   }
 
-  const handleUpgrade = async (plan: 'pro' | 'team') => {
-    setUpgradeError('')
-    setUpgrading(plan)
-    try {
-      const url = await createCheckoutSession(window.location.href, plan)
-      window.location.href = url
-    } catch (err) {
-      setUpgradeError(err instanceof Error ? err.message : 'Une erreur est survenue.')
-      setUpgrading(null)
-    }
-  }
-
-  const handleOpenPortal = async () => {
-    setPortalError('')
-    setPortalLoading(true)
-    try {
-      const url = await createPortalSession(window.location.href)
-      window.location.href = url
-    } catch (err) {
-      setPortalError(err instanceof Error ? err.message : 'Une erreur est survenue.')
-      setPortalLoading(false)
-    }
-  }
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -397,143 +361,12 @@ export default function SettingsPage() {
     pipelines: (
       <div className="flex flex-col gap-5">
         <div>
-          <h2 className="text-base font-bold text-text">Leads</h2>
+          <h2 className="text-base font-bold text-text">Étapes du suivi</h2>
           <p className="text-[13px] text-muted mt-0.5">
-            Gérez vos différents leads et leurs étapes — un par canal d'acquisition (Acquisition B2C, B2B, recrutement…).
+            Les colonnes de votre tableau de prospection. Les étapes Studio 241 sont déjà en place : ne touchez ici que si vous voulez les renommer.
           </p>
         </div>
         <PipelinesEditor />
-      </div>
-    ),
-
-    equipe: <TeamSettings />,
-
-    abonnement: (
-      <div className="flex flex-col gap-5">
-        <div>
-          <h2 className="text-base font-bold text-text">Abonnement</h2>
-          <p className="text-[13px] text-muted mt-0.5">Gérez votre plan Velmio CRM.</p>
-        </div>
-
-        {/* Current status */}
-        <div className="rounded-card border border-border bg-card p-5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted mb-2">Plan actuel</p>
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <p className="text-sm font-bold text-text">
-                {subscription.status === 'active' ? (
-                  <span className="text-crm-green flex items-center gap-1.5">
-                    <Zap size={13} /> Plan {PLAN_DETAILS[subscription.plan].label}
-                  </span>
-                ) : subscription.status === 'past_due' ? (
-                  <span className="text-crm-amber">Paiement en attente</span>
-                ) : subscription.status === 'cancelled' ? (
-                  <span className="text-muted">Plan annulé</span>
-                ) : (
-                  <span className="text-muted">Plan gratuit</span>
-                )}
-              </p>
-              {subscription.status === 'active' && subscription.current_period_end && (
-                <p className="text-[11px] text-muted mt-0.5">
-                  Renouvellement le {format(new Date(subscription.current_period_end), 'd MMM yyyy', { locale: fr })}
-                </p>
-              )}
-              <p className="text-[11px] text-muted mt-0.5">
-                Limite : {subscription.prospect_limit >= 9999 ? 'illimité' : subscription.prospect_limit} prospects
-              </p>
-            </div>
-          </div>
-          {upgradeError && <p className="text-xs text-crm-red mt-3">{upgradeError}</p>}
-        </div>
-
-        {/* Plan cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {(['pro', 'team'] as const).map((planKey) => {
-            const plan = PLAN_DETAILS[planKey]
-            const isCurrent = subscription.status === 'active' && subscription.plan === planKey
-            const isLoading = upgrading === planKey
-            return (
-              <div
-                key={planKey}
-                className={cn(
-                  'rounded-card border bg-card p-5 flex flex-col gap-4 transition-all',
-                  isCurrent ? 'border-primary shadow-primary' : 'border-border'
-                )}
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-bold text-text flex items-center gap-1.5">
-                      {plan.label}
-                      {planKey === 'team' && (
-                        <span className="text-[9px] font-extrabold text-primary bg-primary-light border border-primary-border rounded-[4px] px-[6px] py-[2px] tracking-[0.06em]">
-                          POPULAIRE
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-[11px] text-muted mt-0.5">{plan.price}</p>
-                  </div>
-                  {isCurrent && (
-                    <span className="inline-flex items-center gap-1 rounded-pill bg-crm-green-light border border-crm-green px-2 py-0.5 text-[10px] font-semibold text-crm-green">
-                      <Check size={10} /> Actif
-                    </span>
-                  )}
-                </div>
-
-                <ul className="flex flex-col gap-1.5">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2 text-[12px] text-text">
-                      <Check size={13} className="text-crm-green flex-shrink-0 mt-0.5" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <button
-                  type="button"
-                  onClick={() => handleUpgrade(planKey)}
-                  disabled={isCurrent || upgrading !== null}
-                  className={cn(
-                    'mt-auto flex items-center justify-center gap-1.5 rounded-btn px-4 py-2.5 text-xs font-bold transition-colors disabled:opacity-50',
-                    isCurrent
-                      ? 'border border-border bg-card text-muted cursor-default'
-                      : 'bg-primary text-white hover:bg-primary-hover shadow-primary'
-                  )}
-                >
-                  {isCurrent
-                    ? 'Plan actuel'
-                    : isLoading
-                      ? 'Redirection…'
-                      : subscription.status === 'active'
-                        ? `Passer au ${plan.label}`
-                        : `Choisir ${plan.label}`}
-                </button>
-              </div>
-            )
-          })}
-        </div>
-
-        {subscription.stripe_customer_id && (
-          <div className="rounded-card border border-border bg-card p-5 flex flex-col gap-3">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Facturation Stripe</p>
-              <p className="text-[12px] text-muted mt-1">
-                Mettez à jour votre carte, téléchargez vos factures ou annulez votre abonnement
-                depuis le portail sécurisé Stripe.
-              </p>
-            </div>
-            <div>
-              <button
-                type="button"
-                onClick={handleOpenPortal}
-                disabled={portalLoading}
-                className="inline-flex items-center gap-2 rounded-btn border border-border bg-card px-4 py-2 text-xs font-semibold text-text hover:border-primary hover:text-primary transition-colors disabled:opacity-50"
-              >
-                {portalLoading ? 'Redirection…' : 'Gérer mon abonnement'}
-              </button>
-            </div>
-            {portalError && <p className="text-xs text-crm-red">{portalError}</p>}
-          </div>
-        )}
       </div>
     ),
 

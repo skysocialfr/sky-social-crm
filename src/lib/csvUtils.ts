@@ -5,7 +5,7 @@ import type {
 } from '@/types'
 import { PROSPECT_TYPE_KEY } from '@/types'
 import { findTypeByLabel } from '@/lib/prospectTypes'
-import { PRIORITIES, CHANNELS, COMPANY_SIZES } from '@/lib/constants'
+import { PRIORITIES, CHANNELS, COMPANY_SIZES, DEFAULT_STAGES } from '@/lib/constants'
 
 // Special mapping target: a file column that carries the prospect type
 // (resolved to a configured type by label). Custom-field targets use
@@ -19,8 +19,8 @@ export type MapTarget = keyof ProspectFormData | typeof TYPE_TARGET | string | '
 
 export const FIELD_LABELS: Partial<Record<keyof ProspectFormData, string>> = {
   company_name: 'Entreprise *',
-  first_name: 'Prénom *',
-  last_name: 'Nom *',
+  first_name: 'Prénom',
+  last_name: 'Nom',
   channel: 'Canal *',
   email: 'Email',
   phone: 'Téléphone',
@@ -155,11 +155,13 @@ export function computeResult(
     const custom_data: Record<string, CustomFieldValue> = {}
     if (ctx.defaultTypeId) custom_data[PROSPECT_TYPE_KEY] = ctx.defaultTypeId
     const data: Partial<ProspectFormData> = {
-      stage: 'Identifié',
+      stage: DEFAULT_STAGES[0].label,
       priority: 'Froid',
-      channel: 'LinkedIn',
-      country: 'France',
-      currency: 'EUR',
+      channel: 'Téléphone/Physique',
+      first_name: '',
+      last_name: '',
+      country: 'Gabon',
+      currency: 'XAF',
       services_interested: [],
       custom_data,
     }
@@ -210,7 +212,7 @@ export function computeResult(
           break
         }
         case 'deal_value': {
-          const n = parseFloat(rawVal.replace(',', '.').replace(/[\s€$£]/g, ''))
+          const n = parseFloat(rawVal.replace(/fcfa|xaf/gi, '').replace(/[\s\u00a0\u202f€$£]/g, '').replace(',', '.'))
           if (!isNaN(n)) data.deal_value = n
           break
         }
@@ -224,8 +226,8 @@ export function computeResult(
     }
 
     if (!data.company_name) errors.push('Entreprise manquante')
-    if (!data.first_name) errors.push('Prénom manquant')
-    if (!data.last_name) errors.push('Nom manquant')
+    // Studio 241 : beaucoup d'organisations n'ont pas encore de contact
+    // nommé. Le nom de l'entreprise suffit, le contact se complète ensuite.
 
     return { index, data, errors }
   })

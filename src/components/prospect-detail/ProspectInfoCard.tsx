@@ -1,4 +1,5 @@
 import { Globe, Linkedin, Instagram, Mail, Phone, Building2, MapPin, Tag, Euro, Check, Minus } from 'lucide-react'
+import { formatMoney, currencyLabel } from '@/lib/money'
 import { format, parseISO, isValid } from 'date-fns'
 import { fr } from 'date-fns/locale'
 import ChannelIcon from '@/components/common/ChannelIcon'
@@ -77,7 +78,7 @@ function CustomFieldValueDisplay({ field, value, currency }: { field: CustomFiel
       const n = Number(value)
       if (Number.isNaN(n)) return <p className="text-sm text-foreground">—</p>
       const formatted = n.toLocaleString('fr-FR')
-      return <p className="text-sm text-foreground">{field.isCurrency ? `${formatted} ${currency}` : formatted}</p>
+      return <p className="text-sm text-foreground">{field.isCurrency ? `${formatted} ${currencyLabel(currency)}` : formatted}</p>
     }
     case 'multiselect': {
       const list = Array.isArray(value) ? (value as string[]) : []
@@ -130,7 +131,7 @@ function renderCustomSections(sections: CustomSection[], customData: Record<stri
 export default function ProspectInfoCard({ prospect: p, sectionPrefs = DEFAULT_SECTION_PREFS }: Props) {
   const { customFieldsSchema } = useTheme()
   const customData = p.custom_data ?? {}
-  const currency = p.currency ?? 'EUR'
+  const currency = p.currency ?? 'XAF'
 
   const prospectType = resolveProspectType(customData, customFieldsSchema)
   const hasTypes = customFieldsSchema.prospect_types.length > 0
@@ -233,7 +234,7 @@ export default function ProspectInfoCard({ prospect: p, sectionPrefs = DEFAULT_S
           </div>
         )}
         {sectionPrefs.show_deal && !isHidden('crm', 'deal_value') && p.deal_value != null && (
-          <Row icon={Euro} label={`Valeur estimée (${currency})`} value={p.deal_value.toLocaleString('fr-FR')} />
+          <Row icon={Euro} label="Valeur estimée" value={formatMoney(p.deal_value, currency)} />
         )}
         {!isHidden('crm', 'notes') && p.notes && (
           <div>

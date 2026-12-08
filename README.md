@@ -1,6 +1,12 @@
-# Velmio CRM
+# CRM Studio 241 (ex-Velmio)
 
-CRM de prospection pour agences et freelances. En ligne sur [app.velmiocrm.com](https://app.velmiocrm.com).
+Outil interne de prospection et de suivi clients de Studio 241 (Libreville). En ligne sur [app.velmiocrm.com](https://app.velmiocrm.com).
+
+Depuis décembre 2026 : plus de page vitrine, d'inscription, d'abonnements, d'équipes ni de console admin dans l'interface. Montants en FCFA (XAF), canaux et étapes adaptés au Gabon, bouton WhatsApp sur chaque fiche. Les Edge Functions Stripe et équipe restent dans `supabase/functions/` mais ne sont plus appelées par l'app.
+
+Mise en place Studio 241 (une seule fois, dans Supabase → SQL Editor) :
+1. `supabase/migrations/015_studio241.sql`
+2. `scripts/seed-studio241-pipeline.sql` (remplacer l'email de connexion en haut et en bas du fichier)
 
 ## Stack
 

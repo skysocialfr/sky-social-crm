@@ -8,9 +8,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/app/prospects':   'Prospects',
   '/app/relances':    'Relances',
   '/app/journal':     'Journal',
-  '/app/analytics':   'Analytics',
   '/app/settings':    'Paramètres',
-  '/app/admin':       'Administration',
 }
 
 interface Props {
@@ -24,7 +22,7 @@ export default function TopBar({ onSearchOpen }: Props) {
   const { logout } = useAuth()
   const overdueCount = relances?.length ?? 0
 
-  const title = PAGE_TITLES[location.pathname] ?? 'Velmio CRM'
+  const title = PAGE_TITLES[location.pathname] ?? 'Studio 241'
 
   return (
     <header
@@ -35,7 +33,7 @@ export default function TopBar({ onSearchOpen }: Props) {
       <MobileMenu />
 
       {/* Breadcrumb — hidden on mobile */}
-      <span className="hidden md:inline text-[12px] text-[#9ca3af]">Velmio</span>
+      <span className="hidden md:inline text-[12px] text-[#9ca3af]">Studio 241</span>
       <span className="hidden md:inline text-[12px] text-[#9ca3af]">›</span>
       <span className="text-[13px] font-bold text-[#1a1c2e]">{title}</span>
 

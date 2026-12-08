@@ -3,6 +3,7 @@ import { Plus, AlertTriangle } from 'lucide-react'
 import KanbanCard from './KanbanCard'
 import { cn } from '@/lib/cn'
 import type { Prospect } from '@/types'
+import { formatMoneyShort } from '@/lib/money'
 
 interface Props {
   stage: string
@@ -39,7 +40,7 @@ export default function KanbanColumn({ stage, color, prospects, onAdd, orphan = 
         <div className="flex items-center gap-2 flex-shrink-0 ml-2">
           {totalValue > 0 && (
             <span className="text-[10px] text-crm-green font-bold">
-              {totalValue.toLocaleString('fr-FR')} €
+              {formatMoneyShort(totalValue)}
             </span>
           )}
           {!orphan && (

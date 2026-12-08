@@ -15,6 +15,8 @@ const TYPE_CONFIG: Record<
   { emoji: string; color: string }
 > = {
   Appel:          { emoji: '📞', color: 'text-crm-green bg-crm-green-light' },
+  WhatsApp:       { emoji: '💬', color: 'text-crm-green bg-crm-green-light' },
+  Visite:         { emoji: '🚶', color: 'text-crm-amber bg-crm-amber-light' },
   Email:          { emoji: '✉️', color: 'text-crm-violet bg-crm-violet-light' },
   LinkedIn:       { emoji: '💼', color: 'text-crm-blue bg-crm-blue-light' },
   Instagram:      { emoji: '📸', color: 'text-crm-pink bg-crm-pink-light' },

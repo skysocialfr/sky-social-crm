@@ -36,6 +36,9 @@ export interface Pipeline {
 export type ProspectPriority = 'Chaud' | 'Tiède' | 'Froid'
 
 export type ProspectingChannel =
+  | 'WhatsApp'
+  | 'Recommandation'
+  | 'Événement'
   | 'LinkedIn'
   | 'Email froid'
   | 'Instagram/DMs'
@@ -49,6 +52,8 @@ export type CompanySize =
 
 export type InteractionType =
   | 'Appel'
+  | 'WhatsApp'
+  | 'Visite'
   | 'Email'
   | 'LinkedIn'
   | 'Instagram'

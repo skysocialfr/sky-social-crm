@@ -2,7 +2,6 @@ import { NavLink } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { useTheme } from '@/context/ThemeContext'
 import { useRelances } from '@/hooks/useRelances'
-import { useIsAdmin } from '@/hooks/useIsAdmin'
 import { dicebearAvatar } from '@/lib/avatar'
 
 const NAV = [
@@ -10,7 +9,6 @@ const NAV = [
   { to: '/app/prospects', label: 'Prospects',        emoji: '👥', end: false },
   { to: '/app/relances',  label: 'Relances',         emoji: '🔔', end: false, badge: true },
   { to: '/app/journal',   label: 'Journal',          emoji: '📓', end: false },
-  { to: '/app/analytics', label: 'Analytics',        emoji: '📊', end: false },
   { to: '/app/settings',  label: 'Paramètres',       emoji: '⚙️', end: false },
 ]
 
@@ -18,9 +16,8 @@ export default function Sidebar() {
   const { user, logout } = useAuth()
   const { profile } = useTheme()
   const { data: relances } = useRelances()
-  const { isAdmin } = useIsAdmin()
   const overdueCount = relances?.length ?? 0
-  const companyName = profile?.company_name || 'Velmio'
+  const companyName = profile?.company_name || 'Studio 241'
 
   return (
     <aside className="hidden md:flex h-screen w-[220px] flex-col flex-shrink-0 bg-white border-r border-[#e4e7f8]">
@@ -73,22 +70,6 @@ export default function Sidebar() {
             )}
           </NavLink>
         ))}
-        {isAdmin && (
-          <NavLink
-            to="/admin"
-            className={({ isActive }) =>
-              `mt-3 flex items-center gap-[9px] px-[10px] py-2 rounded-[9px] text-[12px] font-bold transition-all border ${
-                isActive
-                  ? 'bg-[rgba(99,102,241,0.08)] text-[#6366f1] border-[rgba(99,102,241,0.2)]'
-                  : 'text-[#6b7280] border-transparent hover:bg-[rgba(99,102,241,0.05)] hover:text-[#374151]'
-              }`
-            }
-            title="Console super-admin"
-          >
-            <span className="text-[14px] leading-none flex-shrink-0">🛡️</span>
-            <span className="flex-1">Console super-admin</span>
-          </NavLink>
-        )}
       </nav>
 
       {/* Footer — user */}

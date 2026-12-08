@@ -7,6 +7,7 @@ import { dicebearAvatar } from '@/lib/avatar'
 import { formatDate, isOverdue } from '@/lib/dateUtils'
 import { cn } from '@/lib/cn'
 import type { Prospect } from '@/types'
+import { formatMoney } from '@/lib/money'
 
 interface Props {
   prospect: Prospect
@@ -51,7 +52,7 @@ export default function KanbanCard({ prospect: p, index }: Props) {
             <ChannelIcon channel={p.channel} />
             {p.deal_value != null && (
               <span className="text-xs font-bold text-crm-green">
-                {p.deal_value.toLocaleString('fr-FR')} {p.currency}
+                {formatMoney(p.deal_value, p.currency)}
               </span>
             )}
           </div>
