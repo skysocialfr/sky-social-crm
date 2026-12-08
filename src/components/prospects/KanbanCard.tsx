@@ -8,6 +8,7 @@ import { formatDate, isOverdue } from '@/lib/dateUtils'
 import { cn } from '@/lib/cn'
 import type { Prospect } from '@/types'
 import { formatMoney } from '@/lib/money'
+import StrategyBadges from '@/components/common/StrategyBadges'
 
 interface Props {
   prospect: Prospect
@@ -47,6 +48,8 @@ export default function KanbanCard({ prospect: p, index }: Props) {
             </div>
             <PriorityBadge priority={p.priority} className="flex-shrink-0" />
           </div>
+
+          <StrategyBadges prospect={p} compact className="mb-2" />
 
           <div className="flex items-center justify-between">
             <ChannelIcon channel={p.channel} />

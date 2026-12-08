@@ -6,6 +6,7 @@ import type {
 import { PROSPECT_TYPE_KEY } from '@/types'
 import { findTypeByLabel } from '@/lib/prospectTypes'
 import { PRIORITIES, CHANNELS, COMPANY_SIZES, DEFAULT_STAGES } from '@/lib/constants'
+import { parseTier, parseFocusRank, parseMockupStatus } from '@/lib/strategy'
 
 // Special mapping target: a file column that carries the prospect type
 // (resolved to a configured type by label). Custom-field targets use
@@ -38,6 +39,12 @@ export const FIELD_LABELS: Partial<Record<keyof ProspectFormData, string>> = {
   next_followup_date: 'Prochain contact',
   company_size: 'Taille entreprise',
   services_interested: 'Services (séparés par ;)',
+  tier: 'Étage (1, 2, 3, P)',
+  score: 'Score (/100)',
+  focus_rank: 'Top 20 (rang)',
+  offer: 'Offre à proposer',
+  mockup_status: 'Maquette (statut)',
+  mockup_url: 'Lien maquette',
 }
 
 const COLUMN_ALIASES: Record<string, keyof ProspectFormData> = {
@@ -62,6 +69,12 @@ const COLUMN_ALIASES: Record<string, keyof ProspectFormData> = {
   'prochain contact': 'next_followup_date', 'next_followup_date': 'next_followup_date', 'relance': 'next_followup_date',
   'taille': 'company_size', 'company_size': 'company_size', 'taille entreprise': 'company_size',
   'services': 'services_interested', 'services_interested': 'services_interested',
+  'étage': 'tier', 'etage': 'tier', 'tier': 'tier',
+  'score': 'score',
+  'top 20': 'focus_rank', 'top20': 'focus_rank', 'rang top 20': 'focus_rank', 'top 20 (rang)': 'focus_rank', 'focus_rank': 'focus_rank',
+  'offre': 'offer', 'offre à proposer': 'offer', 'offre a proposer': 'offer', 'offer': 'offer',
+  'maquette': 'mockup_status', 'statut maquette': 'mockup_status', 'maquette (statut)': 'mockup_status', 'mockup_status': 'mockup_status',
+  'lien maquette': 'mockup_url', 'mockup_url': 'mockup_url',
 }
 
 // Column headers that should auto-map to the prospect type.
@@ -216,6 +229,26 @@ export function computeResult(
           if (!isNaN(n)) data.deal_value = n
           break
         }
+        case 'tier': {
+          const t = parseTier(rawVal)
+          if (t) data.tier = t
+          else errors.push(`Étage inconnu : "${rawVal}"`)
+          break
+        }
+        case 'score': {
+          const n = parseInt(rawVal, 10)
+          if (!isNaN(n)) data.score = Math.max(0, Math.min(100, n))
+          break
+        }
+        case 'focus_rank': {
+          data.focus_rank = parseFocusRank(rawVal)
+          break
+        }
+        case 'mockup_status': {
+          const m = parseMockupStatus(rawVal)
+          if (m) data.mockup_status = m
+          break
+        }
         case 'services_interested': {
           data.services_interested = rawVal.split(';').map(s => s.trim()).filter(Boolean)
           break
@@ -260,6 +293,12 @@ const EXPORT_COLUMNS: { key: keyof Prospect; label: string }[] = [
   { key: 'deal_value',          label: 'Valeur' },
   { key: 'currency',            label: 'Devise' },
   { key: 'next_followup_date',  label: 'Prochain contact' },
+  { key: 'focus_rank',          label: 'Top 20 (rang)' },
+  { key: 'tier',                label: 'Étage' },
+  { key: 'score',               label: 'Score' },
+  { key: 'offer',               label: 'Offre à proposer' },
+  { key: 'mockup_status',       label: 'Maquette (statut)' },
+  { key: 'mockup_url',          label: 'Lien maquette' },
   { key: 'notes',               label: 'Notes' },
   { key: 'created_at',          label: 'Créé le' },
 ]

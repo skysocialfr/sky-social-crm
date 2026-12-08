@@ -4,6 +4,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { DEFAULT_CURRENCY, currencyLabel } from '@/lib/money'
+import { TIERS, MOCKUP_STATUSES, TOP_SIZE } from '@/lib/strategy'
 import { PRIORITIES, CHANNELS, COMPANY_SIZES, SERVICES, CURRENCIES, DEFAULT_STAGES } from '@/lib/constants'
 import { useTheme } from '@/context/ThemeContext'
 import { useTeamMembers, useCurrentMember } from '@/hooks/useTeam'
@@ -79,6 +80,12 @@ type FormState = {
   notes: string
   custom_data: Record<string, CustomFieldValue>
   assigned_to: string | null
+  tier: string
+  score: string
+  focus_rank: string
+  offer: string
+  mockup_status: string
+  mockup_url: string
 }
 
 const emptyForm = (defaultStage = DEFAULT_STAGES[0].label, defaultPipelineId = ''): FormState => ({
@@ -107,6 +114,12 @@ const emptyForm = (defaultStage = DEFAULT_STAGES[0].label, defaultPipelineId = '
   notes: '',
   custom_data: {},
   assigned_to: null,
+  tier: '',
+  score: '',
+  focus_rank: '',
+  offer: '',
+  mockup_status: '',
+  mockup_url: '',
 })
 
 const SUIVI_TAB_ID = '__suivi'
@@ -201,7 +214,7 @@ export default function ProspectForm({ open, onOpenChange, prospect, defaultStag
         priority: prospect.priority ?? 'Froid',
         stage: prospect.stage ?? DEFAULT_STAGES[0].label,
         pipeline_id: prospect.pipeline_id ?? defaultPipelineId ?? '',
-        channel: prospect.channel ?? 'LinkedIn',
+        channel: prospect.channel ?? 'WhatsApp',
         services_interested: prospect.services_interested ?? [],
         deal_value: prospect.deal_value != null ? String(prospect.deal_value) : '',
         currency: prospect.currency ?? DEFAULT_CURRENCY,
@@ -209,6 +222,12 @@ export default function ProspectForm({ open, onOpenChange, prospect, defaultStag
         notes: prospect.notes ?? '',
         custom_data: prospect.custom_data ?? {},
         assigned_to: prospect.assigned_to ?? null,
+        tier: prospect.tier ?? '',
+        score: prospect.score != null ? String(prospect.score) : '',
+        focus_rank: prospect.focus_rank != null ? String(prospect.focus_rank) : '',
+        offer: prospect.offer ?? '',
+        mockup_status: prospect.mockup_status ?? '',
+        mockup_url: prospect.mockup_url ?? '',
       })
     } else {
       setForm(emptyForm(defaultStage, defaultPipelineId ?? ''))
@@ -317,6 +336,12 @@ export default function ProspectForm({ open, onOpenChange, prospect, defaultStag
         next_followup_date: form.next_followup_date || null,
         notes: form.notes.trim() || null,
         custom_data: form.custom_data,
+        tier: (form.tier || null) as ProspectFormData['tier'],
+        score: form.score ? parseInt(form.score, 10) : null,
+        focus_rank: form.focus_rank ? parseInt(form.focus_rank, 10) : null,
+        offer: form.offer.trim() || null,
+        mockup_status: (form.mockup_status || null) as ProspectFormData['mockup_status'],
+        mockup_url: form.mockup_url.trim() || null,
         ...(isOwner ? { assigned_to: form.assigned_to } : {}),
       } as ProspectFormData)
       onOpenChange(false)
@@ -331,6 +356,38 @@ export default function ProspectForm({ open, onOpenChange, prospect, defaultStag
   // the legacy CRM tab.
   const renderSuivi = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Tri Studio 241 */}
+      <div className="col-span-full rounded-lg border border-border bg-bg/50 p-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <p className="col-span-full text-xs font-semibold uppercase tracking-wide text-muted-foreground">Stratégie</p>
+        <Field label="Étage">
+          <select className={inputClass} value={form.tier} onChange={e => set('tier', e.target.value)}>
+            <option value="">—</option>
+            {TIERS.map(t => <option key={t.value} value={t.value}>{t.short} · {t.label}</option>)}
+          </select>
+        </Field>
+        <Field label={`Top ${TOP_SIZE} de la semaine (rang)`}>
+          <input className={inputClass} type="number" min={1} max={99} value={form.focus_rank} onChange={e => set('focus_rank', e.target.value)} placeholder="vide = hors Top" />
+        </Field>
+        <Field label="Score (/100)">
+          <input className={inputClass} type="number" min={0} max={100} value={form.score} onChange={e => set('score', e.target.value)} />
+        </Field>
+        <div className="col-span-full">
+          <Field label="Offre à proposer">
+            <input className={inputClass} value={form.offer} onChange={e => set('offer', e.target.value)} placeholder="Ex. site vitrine + maquette offerte" />
+          </Field>
+        </div>
+        <Field label="Maquette de site">
+          <select className={inputClass} value={form.mockup_status} onChange={e => set('mockup_status', e.target.value)}>
+            <option value="">Pas de maquette</option>
+            {MOCKUP_STATUSES.map(m => <option key={m.value} value={m.value}>{m.emoji} {m.value}</option>)}
+          </select>
+        </Field>
+        <div className="sm:col-span-2">
+          <Field label="Lien de la maquette">
+            <input className={inputClass} value={form.mockup_url} onChange={e => set('mockup_url', e.target.value)} placeholder="https://figma.com/…" />
+          </Field>
+        </div>
+      </div>
       {pipelines.length > 1 && (
         <div className="col-span-full">
           <Field label="Leads">

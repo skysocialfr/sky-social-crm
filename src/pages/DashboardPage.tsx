@@ -6,6 +6,7 @@ import TodayTasksCard from '@/components/dashboard/TodayTasksCard'
 import GoalCard from '@/components/dashboard/GoalCard'
 import RevenueChart from '@/components/dashboard/RevenueChart'
 import ActivityFeed from '@/components/dashboard/ActivityFeed'
+import TopFocusCard from '@/components/dashboard/TopFocusCard'
 import { useDashboardStats } from '@/hooks/useDashboardStats'
 import { useProspects } from '@/hooks/useProspects'
 import { useAuth } from '@/hooks/useAuth'
@@ -172,6 +173,9 @@ export default function DashboardPage() {
           />
         </div>
       </div>
+
+      {/* Top 20 de la semaine */}
+      <TopFocusCard prospects={prospects ?? []} />
 
       {/* Prospects chauds */}
       <HotDealsCard prospects={prospects ?? []} />

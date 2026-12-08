@@ -90,6 +90,13 @@ export interface Prospect {
   next_followup_date: string | null
   notes: string | null
   custom_data: Record<string, CustomFieldValue>
+  // Tri Studio 241 (migration 017)
+  tier?: '1' | '2' | '3' | 'P' | null
+  score?: number | null
+  focus_rank?: number | null
+  offer?: string | null
+  mockup_status?: 'À préparer' | 'Envoyée' | 'Vue' | 'Validée' | null
+  mockup_url?: string | null
   created_at: string
   updated_at: string
 }

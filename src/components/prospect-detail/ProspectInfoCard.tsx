@@ -1,4 +1,5 @@
-import { Globe, Linkedin, Instagram, Mail, Phone, Building2, MapPin, Tag, Euro, Check, Minus } from 'lucide-react'
+import { Globe, Linkedin, Instagram, Mail, Phone, Building2, MapPin, Tag, Euro, Check, Minus, Target } from 'lucide-react'
+import StrategyBadges from '@/components/common/StrategyBadges'
 import { formatMoney, currencyLabel } from '@/lib/money'
 import { format, parseISO, isValid } from 'date-fns'
 import { fr } from 'date-fns/locale'
@@ -211,6 +212,10 @@ export default function ProspectInfoCard({ prospect: p, sectionPrefs = DEFAULT_S
       {/* CRM tab card — spans both columns since it carries pipeline + custom sections */}
       <div className="rounded-xl border border-border bg-card p-4 space-y-3 md:col-span-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tabLabel('crm')}</p>
+        <StrategyBadges prospect={p} />
+        {p.score != null && <Row icon={Target} label="Score de tri" value={`${p.score}/100`} />}
+        <Row icon={Target} label="Offre à proposer" value={p.offer} />
+        <Row icon={Globe} label="Maquette de site" value={p.mockup_url ? 'Ouvrir la maquette' : null} href={p.mockup_url ?? undefined} />
         <div className="flex items-start gap-3">
           <div className="mt-0.5 flex-shrink-0">
             <ChannelIcon channel={p.channel} />
