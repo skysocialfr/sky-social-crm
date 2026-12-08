@@ -301,7 +301,7 @@ function layout(inner: string, company: string, appUrl: string): string {
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border-radius:16px;border:1px solid #e8eaf8;overflow:hidden;">
   <tr><td style="background:linear-gradient(135deg,#6366f1,#7c3aed);padding:18px 28px;">
     <span style="display:inline-block;width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.22);vertical-align:middle;margin-right:8px;"></span>
-    <span style="color:#fff;font-weight:800;font-size:15px;vertical-align:middle;">Velmio CRM</span>
+    <span style="color:#fff;font-weight:800;font-size:15px;vertical-align:middle;">Studio 241</span>
     ${company ? `<span style="color:rgba(255,255,255,.75);font-size:12px;vertical-align:middle;margin-left:8px;">· ${esc(company)}</span>` : ''}
   </td></tr>
   <tr><td style="padding:28px;">${inner}</td></tr>
