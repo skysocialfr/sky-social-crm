@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import StrategyBadges from '@/components/common/StrategyBadges'
+import { compareByFocus } from '@/lib/strategy'
 import { useNavigate } from 'react-router-dom'
 import { MoreHorizontal, Pencil, Trash2, ChevronUp, ChevronDown } from 'lucide-react'
 import StageBadge from '@/components/common/StageBadge'
@@ -13,7 +15,7 @@ import { resolveProspectType, prospectDisplayName } from '@/lib/prospectTypes'
 import type { Prospect, PipelineStageDef } from '@/types'
 import { formatMoney } from '@/lib/money'
 
-type SortKey = 'company_name' | 'stage' | 'priority' | 'deal_value' | 'next_followup_date' | 'created_at'
+type SortKey = 'focus' | 'company_name' | 'stage' | 'priority' | 'deal_value' | 'next_followup_date' | 'created_at'
 
 interface Props {
   prospects: Prospect[]
@@ -63,8 +65,8 @@ function ScoreBar({ stage, score }: { stage: string; score: number }) {
 export default function ProspectsTable({ prospects, stages, onEdit, onDelete }: Props) {
   const navigate = useNavigate()
   const { customFieldsSchema } = useTheme()
-  const [sortKey, setSortKey] = useState<SortKey>('created_at')
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
+  const [sortKey, setSortKey] = useState<SortKey>('focus')
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc')
   const [openMenu, setOpenMenu] = useState<string | null>(null)
   const stageScore = makeStageScorer(stages)
 
@@ -76,6 +78,11 @@ export default function ProspectsTable({ prospects, stages, onEdit, onDelete }: 
   const sorted = [...prospects].sort((a, b) => {
     let va: string | number = (a as any)[sortKey] ?? ''
     let vb: string | number = (b as any)[sortKey] ?? ''
+    if (sortKey === 'focus') {
+      // Ordre de travail : Top 20 d'abord, puis score décroissant.
+      const c = compareByFocus(a, b)
+      return sortDir === 'asc' ? c : -c
+    }
     if (sortKey === 'priority') {
       va = PRIORITY_ORDER[a.priority] ?? 99
       vb = PRIORITY_ORDER[b.priority] ?? 99
@@ -139,6 +146,7 @@ export default function ProspectsTable({ prospects, stages, onEdit, onDelete }: 
         <thead className="border-b border-border bg-bg">
           <tr>
             <Th sortable k="company_name">Entreprise</Th>
+            <Th sortable k="focus">Tri</Th>
             <Th sortable k="stage">Étape</Th>
             <Th sortable k="priority">Priorité</Th>
             <Th>Canal</Th>
@@ -196,6 +204,11 @@ export default function ProspectsTable({ prospects, stages, onEdit, onDelete }: 
                     })()}
                   </div>
                 </div>
+              </td>
+              {/* Tri Studio 241 */}
+              <td className="px-3 py-3">
+                <StrategyBadges prospect={p} compact />
+                {p.score != null && <p className="text-[10px] text-subtle mt-0.5">Score {p.score}/100</p>}
               </td>
 
               {/* Étape */}

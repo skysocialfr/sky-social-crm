@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
+import { TIERS, TOP_SIZE, isTop, compareByFocus } from '@/lib/strategy'
 import { Plus, Upload } from 'lucide-react'
 import {
   useProspects,
@@ -76,6 +77,10 @@ export default function ProspectsPage() {
     service: '',
   })
   const [typeFilter, setTypeFilter] = useState<string>('')
+  // Tri Studio 241 : '' | 'top' | 'tier:1' | 'tier:2' | 'tier:3' | 'tier:P' | 'mockup'
+  const [focusFilter, setFocusFilter] = useState<string>(
+    () => new URLSearchParams(window.location.search).get('focus') ?? '',
+  )
   const [advConditions, setAdvConditions] = useState<FilterCondition[]>([])
   const [advOpen, setAdvOpen] = useState(false)
   const [formOpen, setFormOpen] = useState(false)
@@ -110,7 +115,9 @@ export default function ProspectsPage() {
           !p.company_name.toLowerCase().includes(q) &&
           !p.first_name.toLowerCase().includes(q) &&
           !p.last_name.toLowerCase().includes(q) &&
-          !(p.email ?? '').toLowerCase().includes(q)
+          !(p.email ?? '').toLowerCase().includes(q) &&
+          !(p.offer ?? '').toLowerCase().includes(q) &&
+          !(p.sector ?? '').toLowerCase().includes(q)
         )
           return false
       }
@@ -123,9 +130,24 @@ export default function ProspectsPage() {
         if (typeFilter === '__none' ? !!tid : tid !== typeFilter) return false
       }
       if (advConditions.length > 0 && !evaluateConditions(p, advConditions)) return false
+      if (focusFilter === 'top' && !isTop(p)) return false
+      if (focusFilter === 'mockup' && !p.mockup_status) return false
+      if (focusFilter.startsWith('tier:') && p.tier !== focusFilter.slice(5)) return false
       return true
-    })
-  }, [prospects, filters, advConditions, inActivePipeline, typeFilter])
+    }).sort(compareByFocus)
+  }, [prospects, filters, advConditions, inActivePipeline, typeFilter, focusFilter])
+
+  // Compteurs des filtres rapides (dans le lead affiché).
+  const focusCounts = useMemo(() => {
+    const c: Record<string, number> = { top: 0, mockup: 0 }
+    for (const p of prospects) {
+      if (!inActivePipeline(p)) continue
+      if (isTop(p)) c.top += 1
+      if (p.mockup_status) c.mockup += 1
+      if (p.tier) c[`tier:${p.tier}`] = (c[`tier:${p.tier}`] ?? 0) + 1
+    }
+    return c
+  }, [prospects, inActivePipeline])
 
   // Counts per type, scoped to the active pipeline, for the filter bar.
   const typeCounts = useMemo(() => {
@@ -264,6 +286,30 @@ export default function ProspectsPage() {
           )}
         </div>
       )}
+
+      {/* Filtres rapides Studio 241 */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {[
+          { key: '', label: 'Tous', count: null as number | null },
+          { key: 'top', label: `⭐ Top ${TOP_SIZE} de la semaine`, count: focusCounts.top },
+          ...TIERS.map((t) => ({ key: `tier:${t.value}`, label: `${t.short} · ${t.label}`, count: focusCounts[`tier:${t.value}`] ?? 0 })),
+          { key: 'mockup', label: '🖥️ Maquettes de site', count: focusCounts.mockup },
+        ].map(({ key, label, count }) => (
+          <button
+            key={key || 'all'}
+            onClick={() => setFocusFilter(focusFilter === key ? '' : key)}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-pill border px-3 py-1.5 text-xs font-semibold transition-colors',
+              focusFilter === key
+                ? 'border-primary bg-primary-light text-primary'
+                : 'border-border bg-card text-muted hover:text-text',
+            )}
+          >
+            {label}
+            {count != null && <span className="text-[10px] opacity-70">{count}</span>}
+          </button>
+        ))}
+      </div>
 
       {/* Filters */}
       <ProspectFilters
