@@ -1,31 +1,10 @@
 # Supabase project config — Edge Functions only.
 #
-# Stripe checkout creates its own auth check inside the function via
-# supabase.auth.getUser(), so the gateway-level JWT verification is
-# redundant. We disable it because the project uses the new ES256 JWT
-# signing keys, which the Edge Functions gateway does not yet
-# transparently verify (see UNAUTHORIZED_UNSUPPORTED_TOKEN_ALGORITHM).
-#
-# stripe-webhook is called by Stripe (no Supabase JWT) — it must not
-# verify the gateway JWT either, and authenticates via the Stripe
-# webhook signature instead.
-
-[functions.create-checkout]
-verify_jwt = false
-
-[functions.create-portal-session]
-verify_jwt = false
-
-[functions.stripe-webhook]
-verify_jwt = false
+# Les fonctions vérifient elles-mêmes l'appelant (supabase.auth.getUser
+# ou secret partagé) : le projet utilise des clés JWT ES256 que la
+# passerelle des Edge Functions ne vérifie pas encore.
 
 [functions.send-prospect-email]
-verify_jwt = false
-
-[functions.invite-teammate]
-verify_jwt = false
-
-[functions.accept-team-invite]
 verify_jwt = false
 
 # Called by pg_cron with a shared secret (CRON_SECRET), not by a browser

@@ -2,16 +2,18 @@
 
 Outil interne de prospection et de suivi clients de Studio 241 (Libreville). En ligne sur [app.velmiocrm.com](https://app.velmiocrm.com).
 
-Depuis décembre 2026 : plus de page vitrine, d'inscription, d'abonnements, d'équipes ni de console admin dans l'interface. Montants en FCFA (XAF), canaux et étapes adaptés au Gabon, bouton WhatsApp sur chaque fiche. Les Edge Functions Stripe et équipe restent dans `supabase/functions/` mais ne sont plus appelées par l'app.
+Depuis décembre 2026 : plus de page vitrine, d'inscription, d'abonnements, d'équipes ni de console admin dans l'interface. Montants en FCFA (XAF), canaux et étapes adaptés au Gabon, bouton WhatsApp sur chaque fiche.
 
 Mise en place Studio 241 (une seule fois, dans Supabase → SQL Editor) :
 1. `supabase/migrations/015_studio241.sql`
-2. `scripts/seed-studio241-pipeline.sql` (remplacer l'email de connexion en haut et en bas du fichier)
+2. `supabase/migrations/016_studio241_new_user.sql` (un nouveau compte démarre avec les étapes Studio 241)
+3. Créer le compte : GitHub → Actions → « Créer compte Studio 241 » → Run workflow, puis choisir son mot de passe via « Mot de passe oublié »
+4. Pour un compte qui existait déjà : `scripts/seed-studio241-pipeline.sql`
 
 ## Stack
 
 - **Front** : React 18 + Vite + TypeScript, Tailwind, TanStack Query, React Router
-- **Back** : Supabase (Postgres + RLS, Auth, Edge Functions), Stripe (abonnements), Resend (emails)
+- **Back** : Supabase (Postgres + RLS, Auth, Edge Functions), Resend (emails)
 - **Hébergement** : GitHub Pages (déploiement automatique à chaque push sur `main`)
 
 ## Développer en local
@@ -38,17 +40,12 @@ Le `WARNING: Docker is not running` affiché par le CLI Supabase est sans consé
 
 | Fonction | Rôle | Appelée par |
 |---|---|---|
-| `create-checkout` | ouvre une session Stripe Checkout | l'app |
-| `create-portal-session` | ouvre le portail client Stripe | l'app |
-| `stripe-webhook` | met à jour `subscriptions` | Stripe |
 | `send-prospect-email` | email direct à un prospect via Resend | l'app |
-| `invite-teammate` | crée l'invitation et envoie le mail | l'app |
-| `accept-team-invite` | rattache l'invité à l'équipe | l'app |
 | `send-notification-digest` | relances du jour (quotidien) et récap hebdo (lundi) | `pg_cron` — migration 014 |
 
 Toutes vérifient elles-mêmes l'identité de l'appelant (`verify_jwt = false` dans `supabase/config.toml`, voir le commentaire qui explique pourquoi).
 
-Secrets attendus côté Supabase : `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `STRIPE_*`, `CRON_SECRET` (digest), `APP_URL` (optionnel, défaut `https://app.velmiocrm.com`).
+Secrets attendus côté Supabase : `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CRON_SECRET` (digest), `APP_URL` (optionnel, défaut `https://app.velmiocrm.com`).
 
 ## Structure
 
